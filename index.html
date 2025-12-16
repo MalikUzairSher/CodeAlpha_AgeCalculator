@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Age Calculator</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    /* Small enhancements beyond Tailwind */
+    :focus-visible { outline: 2px solid rgba(99, 102, 241, 0.9); outline-offset: 2px; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-slate-100">
+  <div class="mx-auto max-w-3xl px-4 py-10">
+    <header class="mb-8">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h1 class="text-3xl font-semibold tracking-tight">Age Calculator</h1>
+          <p class="mt-1 text-slate-300">Enter your date of birth to calculate your age in <span class="font-medium text-slate-100">years</span>, <span class="font-medium text-slate-100">months</span>, and <span class="font-medium text-slate-100">days</span>.</p>
+        </div>
+        <div class="hidden sm:block text-right text-xs text-slate-400">
+          <div id="todayLabel" class="font-mono"></div>
+          <div class="mt-1">Uses your device’s local date</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="rounded-2xl border border-white/10 bg-white/5 shadow-xl shadow-black/20">
+      <div class="p-6 sm:p-8">
+        <form id="ageForm" class="space-y-6" novalidate>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label for="day" class="block text-sm font-medium text-slate-200">Day</label>
+              <input id="day" name="day" type="number" inputmode="numeric" min="1" max="31" placeholder="DD" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/40 px-4 py-3 text-slate-100 placeholder:text-slate-500 shadow-inner" />
+              <p class="mt-1 text-xs text-slate-400">1–31</p>
+            </div>
+
+            <div>
+              <label for="month" class="block text-sm font-medium text-slate-200">Month</label>
+              <select id="month" name="month" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/40 px-4 py-3 text-slate-100 shadow-inner">
+                <option value="" selected>Choose…</option>
+                <option value="1">January</option>
+                <option value="2">February</option>
+                <option value="3">March</option>
+                <option value="4">April</option>
+                <option value="5">May</option>
+                <option value="6">June</option>
+                <option value="7">July</option>
+                <option value="8">August</option>
+                <option value="9">September</option>
+                <option value="10">October</option>
+                <option value="11">November</option>
+                <option value="12">December</option>
+              </select>
+              <p class="mt-1 text-xs text-slate-400">Select month</p>
+            </div>
+
+            <div>
+              <label for="year" class="block text-sm font-medium text-slate-200">Year</label>
+              <input id="year" name="year" type="number" inputmode="numeric" min="1900" placeholder="YYYY" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/40 px-4 py-3 text-slate-100 placeholder:text-slate-500 shadow-inner" />
+              <p class="mt-1 text-xs text-slate-400">e.g., 1998</p>
+            </div>
+          </div>
+
+          <div id="errorBox" class="hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-rose-100" role="alert" aria-live="polite"></div>
+
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-indigo-500 px-5 py-3 font-medium text-white shadow-lg shadow-indigo-500/20 hover:bg-indigo-400 active:bg-indigo-600">
+              Calculate Age
+            </button>
+            <button id="clearBtn" type="button" class="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/5 px-5 py-3 font-medium text-slate-100 hover:bg-white/10 active:bg-white/15">
+              Clear
+            </button>
+            <div class="sm:ml-auto text-xs text-slate-400">
+              Tip: Use valid dates (e.g., <span class="font-mono">29/02/2020</span> works; <span class="font-mono">31/04/2020</span> does not).
+            </div>
+          </div>
+        </form>
+
+        <section id="resultCard" class="mt-8 hidden rounded-2xl border border-white/10 bg-slate-950/30 p-6" aria-live="polite">
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 class="text-lg font-semibold">Result</h2>
+              <p id="dobLabel" class="mt-1 text-sm text-slate-300"></p>
+            </div>
+            <div id="asOfLabel" class="text-xs text-slate-400 font-mono"></div>
+          </div>
+
+          <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+              <div class="text-xs uppercase tracking-wide text-slate-400">Years</div>
+              <div id="yearsOut" class="mt-1 text-3xl font-semibold">—</div>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+              <div class="text-xs uppercase tracking-wide text-slate-400">Months</div>
+              <div id="monthsOut" class="mt-1 text-3xl font-semibold">—</div>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+              <div class="text-xs uppercase tracking-wide text-slate-400">Days</div>
+              <div id="daysOut" class="mt-1 text-3xl font-semibold">—</div>
+            </div>
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <p id="summaryOut" class="text-sm text-slate-200"></p>
+            <button id="copyBtn" type="button" class="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-slate-100 hover:bg-white/10 active:bg-white/15">
+              Copy result
+            </button>
+          </div>
+
+          <p id="copyToast" class="mt-3 hidden text-xs text-emerald-200">Copied to clipboard.</p>
+        </section>
+
+        <footer class="mt-8 text-xs text-slate-500">
+          <p><span class="font-semibold text-slate-400">Key concepts:</span> DOM manipulation, JavaScript <span class="font-mono">Date</span> object, input validation.</p>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const $ = (sel) => document.querySelector(sel);
+
+    const form = $('#ageForm');
+    const dayEl = $('#day');
+    const monthEl = $('#month');
+    const yearEl = $('#year');
+
+    const errorBox = $('#errorBox');
+    const resultCard = $('#resultCard');
+    const dobLabel = $('#dobLabel');
+    const asOfLabel = $('#asOfLabel');
+
+    const yearsOut = $('#yearsOut');
+    const monthsOut = $('#monthsOut');
+    const daysOut = $('#daysOut');
+    const summaryOut = $('#summaryOut');
+
+    const clearBtn = $('#clearBtn');
+    const copyBtn = $('#copyBtn');
+    const copyToast = $('#copyToast');
+
+    const todayLabel = $('#todayLabel');
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    function toLocalDateNoon(y, mIndex0, d) {
+      // Noon avoids edge cases around DST transitions when using midnight.
+      return new Date(y, mIndex0, d, 12, 0, 0, 0);
+    }
+
+    function stripTimeToNoon(date) {
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0, 0);
+    }
+
+    function daysInMonth(year, monthIndex0) {
+      // monthIndex0: 0=Jan ... 11=Dec
+      return new Date(year, monthIndex0 + 1, 0).getDate();
+    }
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.classList.remove('hidden');
+      resultCard.classList.add('hidden');
+    }
+
+    function clearError() {
+      errorBox.classList.add('hidden');
+      errorBox.textContent = '';
+    }
+
+    function formatDob(d, m, y) {
+      return `${pad2(d)}/${pad2(m)}/${y}`;
+    }
+
+    function validateInputs() {
+      const d = Number(dayEl.value);
+      const m = Number(monthEl.value);
+      const y = Number(yearEl.value);
+
+      if (!dayEl.value || !monthEl.value || !yearEl.value) {
+        return { ok: false, message: 'Please enter day, month, and year.' };
+      }
+      if (!Number.isInteger(d) || !Number.isInteger(m) || !Number.isInteger(y)) {
+        return { ok: false, message: 'Day, month, and year must be numbers.' };
+      }
+      if (y < 1900 || y > 3000) {
+        return { ok: false, message: 'Please enter a reasonable year (1900–3000).' };
+      }
+      if (m < 1 || m > 12) {
+        return { ok: false, message: 'Month must be between 1 and 12.' };
+      }
+      if (d < 1 || d > 31) {
+        return { ok: false, message: 'Day must be between 1 and 31.' };
+      }
+
+      const maxDay = daysInMonth(y, m - 1);
+      if (d > maxDay) {
+        return { ok: false, message: `Invalid date: ${formatDob(d, m, y)}. That month has only ${maxDay} days.` };
+      }
+
+      const dob = toLocalDateNoon(y, m - 1, d);
+      const today = stripTimeToNoon(new Date());
+
+      if (dob.getTime() > today.getTime()) {
+        return { ok: false, message: 'Date of birth cannot be in the future.' };
+      }
+
+      return { ok: true, d, m, y, dob, today };
+    }
+
+    function calculateAgeParts(dob, today) {
+      // Calendar-aware difference in years/months/days.
+      let years = today.getFullYear() - dob.getFullYear();
+      let months = today.getMonth() - dob.getMonth();
+      let days = today.getDate() - dob.getDate();
+
+      if (days < 0) {
+        // Borrow days from the previous month of 'today'
+        const prevMonthIndex = (today.getMonth() - 1 + 12) % 12;
+        const prevMonthYear = prevMonthIndex === 11 ? today.getFullYear() - 1 : today.getFullYear();
+        const dim = daysInMonth(prevMonthYear, prevMonthIndex);
+        days += dim;
+        months -= 1;
+      }
+
+      if (months < 0) {
+        months += 12;
+        years -= 1;
+      }
+
+      if (years < 0) {
+        // Should never happen due to validation, but guard anyway.
+        years = 0; months = 0; days = 0;
+      }
+
+      return { years, months, days };
+    }
+
+    function plural(n, word) {
+      return n === 1 ? `${n} ${word}` : `${n} ${word}s`;
+    }
+
+    function updateTodayLabel() {
+      const t = new Date();
+      const local = `${pad2(t.getDate())}/${pad2(t.getMonth() + 1)}/${t.getFullYear()}`;
+      todayLabel.textContent = `Today: ${local}`;
+    }
+
+    function renderResult({ d, m, y, dob, today }) {
+      const { years, months, days } = calculateAgeParts(dob, today);
+
+      yearsOut.textContent = years;
+      monthsOut.textContent = months;
+      daysOut.textContent = days;
+
+      dobLabel.textContent = `Date of Birth: ${formatDob(d, m, y)}`;
+      asOfLabel.textContent = `As of ${formatDob(today.getDate(), today.getMonth() + 1, today.getFullYear())}`;
+
+      summaryOut.textContent = `You are ${plural(years, 'year')}, ${plural(months, 'month')}, and ${plural(days, 'day')} old.`;
+
+      resultCard.classList.remove('hidden');
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearError();
+      copyToast.classList.add('hidden');
+
+      const v = validateInputs();
+      if (!v.ok) {
+        showError(v.message);
+        return;
+      }
+
+      renderResult(v);
+    });
+
+    clearBtn.addEventListener('click', () => {
+      dayEl.value = '';
+      monthEl.value = '';
+      yearEl.value = '';
+      clearError();
+      resultCard.classList.add('hidden');
+      copyToast.classList.add('hidden');
+      dayEl.focus();
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        const text = summaryOut.textContent;
+        await navigator.clipboard.writeText(text);
+        copyToast.classList.remove('hidden');
+        window.setTimeout(() => copyToast.classList.add('hidden'), 1400);
+      } catch {
+        showError('Copy failed. Your browser may block clipboard access on this page.');
+      }
+    });
+
+    // Improve UX: auto-limit day based on chosen month/year
+    function clampDayToMonth() {
+      const d = Number(dayEl.value);
+      const m = Number(monthEl.value);
+      const y = Number(yearEl.value);
+      if (!dayEl.value || !monthEl.value || !yearEl.value) return;
+      if (!Number.isInteger(d) || !Number.isInteger(m) || !Number.isInteger(y)) return;
+      const maxDay = daysInMonth(y, m - 1);
+      dayEl.max = String(maxDay);
+      if (d > maxDay) dayEl.value = String(maxDay);
+    }
+
+    monthEl.addEventListener('change', clampDayToMonth);
+    yearEl.addEventListener('input', clampDayToMonth);
+
+    updateTodayLabel();
+    setInterval(updateTodayLabel, 30_000);
+  </script>
+</body>
+</html>
